@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ราคาเบียร์สด"><title>ส่งราคาเบียร์สด</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#fff4dc;color:#111;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800}</style>
+</head><body><div id="m">กำลังโหลดส่งราคาเบียร์สด...</div>
+<script>
+// หน้านี้ดึงหน้าจอล่าสุดจาก Apps Script ทุกครั้ง (แก้ใน Apps Script แล้วไม่ต้องอัป GitHub ซ้ำ)
+// ใช้แทนลิงก์ script.google.com ตรง ๆ ที่เปิดไม่ได้ใน Chrome ที่ล็อกอิน Google หลายบัญชี
+var API = 'https://script.google.com/macros/s/AKfycbwGUHKEVZ4tXld42QBtIx3lrZBCwOMC2hewdh8q5u4w_ckK0IIgm0AzP4ZUrHYSstyYrg/exec';
+function call(fn, args) {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }), redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || 'error'); return j.data; });
+}
+// จำลอง google.script.run ให้หน้าเว็บเดิมเรียกผ่าน API ได้
+function mk(s, f) {
+  return new Proxy({}, { get: function (_, k) {
+    if (k === 'withSuccessHandler') return function (h) { return mk(h, f); };
+    if (k === 'withFailureHandler') return function (h) { return mk(s, h); };
+    return function () { var a = [].slice.call(arguments); call(k, a).then(function (d) { s && s(d); }, function (e) { f && f(e); }); };
+  } });
+}
+window.google = { script: { run: mk() } };
+function show(h) { document.open(); document.write(h); document.close(); }
+call('source').then(function (h) { try { localStorage.setItem('mhbp_src', h); } catch (e) {} show(h); })
+  .catch(function (e) {
+    var c = null; try { c = localStorage.getItem('mhbp_src'); } catch (x) {}
+    if (c) show(c); else document.getElementById('m').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง (' + (e.message || e) + ')';
+  });
+</script></body></html>
